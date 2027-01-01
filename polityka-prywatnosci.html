@@ -14,9 +14,10 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
     <!-- Czcionka i style -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="preload" href="fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/poppins-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/poppins-700-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,10 +34,11 @@
                 <span class="nav-toggle-bar"></span>
             </button>
             <ul class="nav-list" id="navList">
+                <li><a href="index.html#o-mnie">O nas</a></li>
                 <li><a href="index.html#odwolania">Odwołania</a></li>
                 <li><a href="wglad-do-pracy.html">Wgląd do pracy</a></li>
-                <li><a href="index.html#o-mnie">O nas</a></li>
                 <li><a href="index.html#oferta">Korepetycje</a></li>
+                <li><a href="terminy-matur-2027.html">Terminy matur</a></li>
                 <li><a href="index.html#kontakt" class="btn btn-primary nav-cta">Kontakt</a></li>
             </ul>
         </nav>
@@ -88,7 +90,7 @@
                 <li>Formspree, który obsługuje formularz kontaktowy,</li>
                 <li>OVH, który obsługuje naszą pocztę e-mail,</li>
                 <li>GitHub (GitHub Pages), który udostępnia stronę i zapisuje m.in. adres IP odwiedzających,</li>
-                <li>Google, od którego pochodzą czcionki na stronie oraz, po wyrażeniu zgody, narzędzia Google Ads.</li>
+                <li>Google, dostawca narzędzi Google Ads – tylko wtedy, gdy wyrazisz na nie zgodę.</li>
             </ul>
             <p>
                 Część dostawców (np. Formspree, GitHub i Google) może przetwarzać dane poza Europejskim Obszarem
@@ -153,15 +155,20 @@
                 <span class="logo-text">korepetycjematura.pl</span>
             </a>
             <p class="footer-about">Odwołania od matury z polskiego, angielskiego i matematyki. Korepetycje online.</p>
+            <p class="footer-about footer-app">
+                Aplikacja pomagająca w przygotowaniu do matury z języka polskiego:
+                <a href="index.html#aplikacja">Akademia Polskiego</a>
+            </p>
         </div>
         <nav aria-label="Menu w stopce">
             <h2>Na stronie</h2>
             <ul>
+                <li><a href="index.html#o-mnie">O nas</a></li>
                 <li><a href="index.html#odwolania">Odwołania maturalne</a></li>
                 <li><a href="index.html#proces-odwolania">Proces odwołania</a></li>
                 <li><a href="wglad-do-pracy.html">Wgląd do pracy i ZIU</a></li>
-                <li><a href="index.html#o-mnie">O nas</a></li>
                 <li><a href="index.html#oferta">Korepetycje</a></li>
+                <li><a href="terminy-matur-2027.html">Terminy matur 2027</a></li>
                 <li><a href="index.html#pytania">Częste pytania</a></li>
             </ul>
         </nav>

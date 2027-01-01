@@ -55,9 +55,16 @@ const serviceSelect = document.getElementById('type');
 let scrollFrame = 0;
 const stopScrolling = () => cancelAnimationFrame(scrollFrame);
 
+// Pozycja menu wybrana kliknięciem, dopóki trwa przewijanie (linia jedzie prosto do niej)
+let pinnedKey = null;
+const releasePin = () => { pinnedKey = null; };
+
 // Każdy ruch użytkownika (kółko, dotyk, klawisz) przerywa animację
 ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(type => {
-  window.addEventListener(type, stopScrolling, { passive: true });
+  window.addEventListener(type, () => {
+    stopScrolling();
+    releasePin();
+  }, { passive: true });
 });
 
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
@@ -70,6 +77,7 @@ const scrollSlowly = top => {
 
   if (reducedMotion.matches || Math.abs(distance) < 2) {
     window.scrollTo(0, end);
+    releasePin();
     return;
   }
 
@@ -82,6 +90,7 @@ const scrollSlowly = top => {
     const progress = Math.min(1, (now - startTime) / duration);
     window.scrollTo(0, start + distance * easeInOut(progress));
     if (progress < 1) scrollFrame = requestAnimationFrame(step);
+    else releasePin();
   };
 
   scrollFrame = requestAnimationFrame(step);
@@ -135,6 +144,9 @@ scrollLinks.forEach(link => {
       ? 0
       : target.getBoundingClientRect().top + window.scrollY - headerOffset;
 
+    const key = menuKey[targetId] || targetId;
+    pinnedKey = navList && navList.querySelector(`a[data-target="${key}"]`) ? key : null;
+    updateActiveLink();
     scrollSlowly(targetTop);
 
     // Zostawiamy parametry z reklam (np. gclid), usuwamy tylko #sekcję
@@ -146,6 +158,37 @@ scrollLinks.forEach(link => {
 // Podświetlanie w menu sekcji, którą właśnie widać
 const spySections = document.querySelectorAll('main section[id]');
 const menuKey = { 'proces-odwolania': 'odwolania' };
+
+// Linia pod bieżącą pozycją: sekcją na stronie głównej albo podstroną
+const navLine = navList ? document.createElement('span') : null;
+
+if (navLine) {
+  navLine.className = 'nav-line';
+  navLine.setAttribute('aria-hidden', 'true');
+  navList.parentElement.classList.add('has-line');
+  navList.parentElement.appendChild(navLine);
+}
+
+const moveLine = () => {
+  if (!navLine) return;
+  const link = navList.querySelector('a.is-active');
+  if (!link) {
+    navLine.style.opacity = '0';
+    return;
+  }
+  const nav = navList.parentElement.getBoundingClientRect();
+  const box = link.getBoundingClientRect();
+  const inset = parseFloat(getComputedStyle(link).paddingLeft);
+  // Pod przyciskiem „Kontakt” linia leży tuż pod nim
+  const below = link.classList.contains('nav-cta') ? 5 : -2;
+  navLine.style.width = `${box.width - 2 * inset}px`;
+  navLine.style.transform = `translate(${box.left - nav.left + inset}px, ${box.bottom - nav.top + below}px)`;
+  navLine.style.opacity = '1';
+  // Pierwsze ustawienie bez przejazdu z rogu menu
+  if (!navLine.classList.contains('is-ready')) {
+    requestAnimationFrame(() => navLine.classList.add('is-ready'));
+  }
+};
 
 const updateActiveLink = () => {
   const line = window.innerHeight * 0.4;
@@ -159,13 +202,14 @@ const updateActiveLink = () => {
     current = 'kontakt';
   }
 
-  const key = menuKey[current] || current;
+  const key = pinnedKey || menuKey[current] || current;
   navList.querySelectorAll('a[data-target]').forEach(link => {
     const active = link.dataset.target === key;
     link.classList.toggle('is-active', active);
     if (active) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
+  moveLine();
 };
 
 if (navList) {
@@ -179,6 +223,9 @@ if (navList) {
     });
   }, { passive: true });
   updateActiveLink();
+  window.addEventListener('resize', moveLine);
+  // Po załadowaniu czcionki szerokości pozycji się zmieniają
+  if (document.fonts) document.fonts.ready.then(moveLine);
 }
 
 // Łagodne pojawianie się elementów przy przewijaniu (każdy tylko raz)
@@ -252,6 +299,47 @@ document.querySelectorAll('.faq details').forEach(details => {
     };
   });
 });
+
+// Podstrona z terminami: zakładki maj / czerwiec / sierpień
+const tabList = document.querySelector('.tabs');
+
+if (tabList) {
+  const tabButtons = [...tabList.querySelectorAll('[role="tab"]')];
+  const panels = tabButtons.map(button => document.getElementById(button.getAttribute('aria-controls')));
+
+  const selectTab = index => {
+    tabButtons.forEach((button, i) => {
+      button.setAttribute('aria-selected', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+  };
+
+  tabButtons.forEach((button, index) => {
+    panels[index].setAttribute('role', 'tabpanel');
+    panels[index].setAttribute('aria-labelledby', button.id);
+
+    button.addEventListener('click', () => {
+      selectTab(index);
+      // Adres zapamiętuje zakładkę, więc można wysłać komuś link np. do poprawki
+      history.replaceState(null, '', `${window.location.search}#${panels[index].id}`);
+    });
+
+    // Strzałkami przechodzi się między zakładkami
+    button.addEventListener('keydown', event => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      const next = tabButtons[(index + move + tabButtons.length) % tabButtons.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  tabList.hidden = false;
+  tabList.parentElement.classList.add('is-tabbed');
+  selectTab(Math.max(0, panels.findIndex(panel => `#${panel.id}` === window.location.hash)));
+}
 
 // Podstrona o wglądzie: po wybraniu województwa zostaje właściwa komisja
 const regionSelect = document.getElementById('voivodeship');

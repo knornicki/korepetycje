@@ -1,4 +1,76 @@
-/* Czcionka Poppins jest ładowana w <head> pliku index.html */
+/* Czcionka Poppins z własnego serwera (folder fonts/, licencja w fonts/OFL.txt) */
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/poppins-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/poppins-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/poppins-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/poppins-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/poppins-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/poppins-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/poppins-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/poppins-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   --bg-page: #ffffff;
@@ -182,6 +254,40 @@ li {
 .nav-list a.is-active:not(.nav-cta) {
   color: var(--text-main);
   background: var(--accent-tint);
+}
+
+/* Linia pod bieżącą pozycją menu; przesuwa ją script.js */
+.nav-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-line.is-ready {
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.25s ease;
+  }
+}
+
+/* Na szerokim ekranie linia zastępuje tło; w rozwijanym menu tło zostaje */
+@media (min-width: 981px) {
+  .has-line .nav-list a:not(.nav-cta):hover,
+  .has-line .nav-list a.is-active:not(.nav-cta) {
+    background: transparent;
+  }
+}
+
+@media (max-width: 980px) {
+  .nav-line {
+    display: none;
+  }
 }
 
 .nav-cta {
@@ -531,6 +637,93 @@ li {
   color: #1e3a8a;
 }
 
+/* ---------- Aplikacja ---------- */
+
+.badge-new {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Spokojna karta pod korepetycjami */
+.app-promo {
+  /* Po wejściu z linku (np. ze stopki podstrony) karta nie chowa się pod górnym menu */
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 22px 24px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.app-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.app-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-text h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.app-text p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.app-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-help {
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 720px) {
+  .app-promo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-actions {
+    align-items: stretch;
+    width: 100%;
+    text-align: center;
+  }
+}
+
 /* ---------- Częste pytania ---------- */
 
 .faq {
@@ -839,13 +1032,78 @@ li {
   color: var(--text-muted);
 }
 
-.page-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 26px 0 0;
+/* Nagłówek ze spisem treści po prawej */
+.page-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 32px;
+  align-items: center;
+}
+
+.toc {
+  padding: 18px 10px 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.toc-title {
+  margin: 0 0 8px;
+  padding: 0 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.toc ol {
+  margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: toc;
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-main);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.toc a::before {
+  counter-increment: toc;
+  content: counter(toc);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-tint);
+  border-radius: 9px;
+}
+
+.toc a:hover {
+  color: var(--accent-strong);
+  background: var(--bg-alt);
+}
+
+@media (max-width: 720px) {
+  .page-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 .guide {
@@ -1291,6 +1549,15 @@ a[href^='tel:'] {
   color: #b4c0d6;
 }
 
+.footer-app {
+  margin-top: 12px;
+}
+
+.footer-app a {
+  color: #ffffff;
+  text-underline-offset: 3px;
+}
+
 .site-footer h2 {
   margin: 4px 0 16px;
   font-size: 0.75rem;
@@ -1543,6 +1810,489 @@ label.cookie-row {
   }
 }
 
+/* ---------- Terminy matur ---------- */
+
+.visually-hidden,
+.is-tabbed .panel-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Oś najważniejszych dat */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 32px 0 0;
+  padding: 24px 0 22px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.timeline li {
+  position: relative;
+  padding: 28px 24px 0;
+}
+
+/* Linia łączy pierwszą kropkę z ostatnią */
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--border);
+}
+
+.timeline li:first-child::before {
+  left: 24px;
+}
+
+.timeline li:last-child::before {
+  right: auto;
+  width: 24px;
+}
+
+.timeline li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.timeline strong {
+  display: block;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.timeline span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Zakładki z terminami */
+.tabs {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 40px;
+  padding: 5px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.tabs button {
+  min-width: 170px;
+  padding: 9px 22px 8px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tabs button small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.tabs button:hover {
+  color: var(--text-main);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--accent-strong);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.section.section-schedule {
+  padding-top: 40px;
+}
+
+.tab-panel {
+  scroll-margin-top: calc(var(--header-height) + 110px);
+}
+
+.tab-panel + .tab-panel {
+  margin-top: 64px;
+}
+
+.is-tabbed .tab-panel + .tab-panel {
+  margin-top: 0;
+}
+
+.panel-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.panel-note {
+  margin: 0 0 32px;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.block-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 40px 0 14px;
+  font-size: 1.1rem;
+}
+
+.block-title:first-of-type {
+  margin-top: 0;
+}
+
+.block-title span {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Karty z egzaminami */
+.exam-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exam-cards li {
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.exam-date {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.exam-cards strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.exam-cards p {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Tabela z poziomem rozszerzonym */
+.schedule {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  font-size: 0.92rem;
+}
+
+.schedule th,
+.schedule td {
+  padding: 13px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+
+.schedule thead th {
+  padding-top: 11px;
+  padding-bottom: 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: #f8fafc;
+  border-top: 0;
+}
+
+.schedule thead th:first-child {
+  width: 170px;
+}
+
+.schedule tbody th {
+  font-weight: 600;
+}
+
+.schedule tbody th small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.schedule tbody tr.week-start > * {
+  border-top: 8px solid var(--bg-alt);
+}
+
+.schedule ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule li {
+  color: #334155;
+}
+
+.schedule li.main {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.schedule .is-empty {
+  color: #94a3b8;
+}
+
+.schedule-note {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.panel-extra {
+  margin-top: 14px;
+}
+
+.extra-list {
+  margin: 0;
+  padding: 0 20px 18px 38px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.extra-list li + li {
+  margin-top: 6px;
+}
+
+.extra-list strong {
+  color: var(--text-main);
+}
+
+/* Egzaminy ustne */
+.oral {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  font-size: 0.92rem;
+}
+
+.oral div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.oral div + div {
+  border-top: 1px solid var(--border);
+}
+
+.oral dt {
+  font-weight: 600;
+}
+
+.oral dd {
+  margin: 0;
+  color: #334155;
+}
+
+@media (max-width: 720px) {
+  .timeline {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .timeline li {
+    padding: 0 0 18px 28px;
+  }
+
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline li::before,
+  .timeline li:first-child::before {
+    top: 6px;
+    right: auto;
+    bottom: -6px;
+    left: 5px;
+    width: 2px;
+    height: auto;
+  }
+
+  .timeline li:last-child::before {
+    display: none;
+  }
+
+  .timeline li::after {
+    top: 6px;
+    left: 0;
+  }
+
+  .tabs {
+    width: 100%;
+    margin-bottom: 28px;
+  }
+
+  .tabs button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 2px 7px;
+    font-size: 0.88rem;
+  }
+
+  .exam-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .exam-cards li {
+    padding: 16px 18px;
+  }
+
+  .exam-cards strong {
+    margin-top: 4px;
+  }
+
+  .oral div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  /* Na telefonie każdy dzień z tabeli to osobna karta */
+  .schedule {
+    display: block;
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .schedule thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .schedule tbody,
+  .schedule tr,
+  .schedule tbody th,
+  .schedule td {
+    display: block;
+  }
+
+  .schedule tr {
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .schedule tbody tr.week-start {
+    margin-top: 24px;
+  }
+
+  .schedule tbody th,
+  .schedule tbody td,
+  .schedule tbody tr.week-start > * {
+    padding: 0;
+    border: 0;
+  }
+
+  .schedule tbody th {
+    margin-bottom: 6px;
+  }
+
+  .schedule tbody th small {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  .schedule td[data-label] {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .schedule td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .schedule td + td {
+    margin-top: 8px;
+  }
+
+  .schedule td.is-empty {
+    display: none;
+  }
+}
+
+@media print {
+  .tabs {
+    display: none !important;
+  }
+
+  .tab-panel[hidden] {
+    display: block !important;
+  }
+}
+
 /* ---------- Animacje ---------- */
 
 /* Klasy .reveal nadaje script.js, więc bez JavaScriptu cała treść jest widoczna */
@@ -1597,7 +2347,8 @@ label.cookie-row {
   .cookie-settings:not([hidden]),
   .form-status:not(:empty),
   .calc-result strong,
-  .oke-grid.is-filtered > :not([hidden]) {
+  .oke-grid.is-filtered > :not([hidden]),
+  .is-tabbed .tab-panel:not([hidden]) {
     animation: appear 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
@@ -1673,6 +2424,13 @@ label.cookie-row {
 }
 
 /* Menu rozwijane: telefony i tablety (pełne menu mieści się dopiero od ok. 960 px) */
+/* Między 981 a 1100 px menu ma sześć pozycji w mniejszych odstępach, żeby nie dotykało logo */
+@media (min-width: 981px) and (max-width: 1100px) {
+  .nav-list {
+    gap: 4px;
+  }
+}
+
 @media (max-width: 980px) {
   .nav-toggle {
     display: flex;
