@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Znak z nagłówka strony: gradient, zaokrąglony kwadrat i „KM” w kroju Poppins SemiBold -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="26" fill="url(#g)"/>
+  <path fill="#fff" transform="matrix(0.033708 0 0 -0.033708 5.674 43.764)" d="M69 0V698H209V386L463 698H632L344 351L640 0H463L209 310V0Z M732 0V698H891L1112.5 180L1334 698H1493V0H1353V455L1166 0H1060L872 455V0Z"/>
+</svg>
