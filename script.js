@@ -96,11 +96,151 @@ const scrollSlowly = top => {
   scrollFrame = requestAnimationFrame(step);
 };
 
+// Element z data-center (karta aplikacji) ląduje na środku ekranu; gdy się nie mieści, widać go od góry
+const centeredTop = element => {
+  let top = 0;
+  // offsetTop pomija przesunięcia z animacji pojawiania się
+  for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+  const headerHeight = header ? header.offsetHeight : 0;
+  const spare = window.innerHeight - headerHeight - element.offsetHeight;
+  return top - headerHeight - Math.max(16, spare / 2);
+};
+
+// Wejście z podstrony pod adres z #aplikacja: po wczytaniu też ustawiamy kartę na środku
+const linked = document.getElementById(window.location.hash.slice(1));
+const navigation = window.performance.getEntriesByType('navigation')[0];
+// Przy odświeżeniu i „Wstecz” zostaje pozycja zapamiętana przez przeglądarkę
+if (linked && linked.hasAttribute('data-center') && (!navigation || navigation.type === 'navigate')) {
+  window.addEventListener('load', () => {
+    setTimeout(() => window.scrollTo(0, centeredTop(linked)), 0);
+  });
+}
+
+// Temat maila zależy od wybranej usługi, więc w poczcie można ustawić reguły przenoszące do folderów
+const updateSubject = () => {
+  const field = serviceSelect.form.querySelector('[name="_subject"]');
+  const subject = serviceSelect.selectedOptions[0]?.dataset.subject;
+  field.value = subject ? `${subject} – nowe zgłoszenie` : 'Nowa wiadomość z korepetycjematura.pl';
+};
+
+// Załączniki działają po wpisaniu adresu skryptu Google w data-endpoint formularza
+const uploadField = document.getElementById('uploadField');
+const fileInput = document.getElementById('files');
+const fileList = document.getElementById('fileList');
+const uploadNote = document.getElementById('uploadNote');
+const uploadConsent = document.getElementById('uploadConsent');
+// Na komputerze właściciela (localhost) pole widać od razu; na stronie online dopiero z adresem skryptu
+const isLocalPreview = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+const MAX_FILES = 30;
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+let attachments = [];
+
+const typeOf = file => file.type || { heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf' }[file.name.split('.').pop().toLowerCase()] || '';
+const formatSize = bytes => bytes < 1048576
+  ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+  : `${(bytes / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} MB`;
+
+const updateUpload = () => {
+  if (!uploadField || !serviceSelect) return;
+  const connected = Boolean(serviceSelect.form.dataset.endpoint);
+  const enabled = connected || isLocalPreview;
+  // Tylko po wybraniu odwołania z listy
+  uploadField.hidden = !(enabled && serviceSelect.value.startsWith('odwolanie-'));
+  // Potwierdzenie o zamazanych danych jest wymagane tylko wtedy, gdy są pliki
+  uploadConsent.hidden = attachments.length === 0;
+  uploadConsent.querySelector('input').required = !uploadField.hidden && attachments.length > 0;
+  document.querySelectorAll('[data-upload]').forEach(item => {
+    item.hidden = (item.dataset.upload === 'on') !== enabled;
+  });
+};
+
+const thumbnailText = text => Object.assign(document.createElement('span'), { className: 'upload-thumb', textContent: text });
+
+const renderFiles = note => {
+  if (!fileList) return;
+  fileList.replaceChildren(...attachments.map(item => {
+    let thumb = thumbnailText('PDF');
+    if (typeOf(item.file).startsWith('image/')) {
+      thumb = Object.assign(document.createElement('img'), { className: 'upload-thumb', src: item.url, alt: '' });
+      thumb.addEventListener('error', () => thumb.replaceWith(thumbnailText('FOTO'))); // np. HEIC
+    }
+    const name = Object.assign(document.createElement('span'), { className: 'upload-name', textContent: item.file.name });
+    const size = Object.assign(document.createElement('span'), { className: 'upload-size', textContent: formatSize(item.file.size) });
+    const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'upload-remove', textContent: '×' });
+    remove.setAttribute('aria-label', `Usuń plik ${item.file.name}`);
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(item.url);
+      attachments = attachments.filter(other => other !== item);
+      renderFiles();
+    });
+    const row = document.createElement('li');
+    row.append(thumb, name, size, remove);
+    return row;
+  }));
+  uploadNote.textContent = note || '';
+  updateUpload();
+};
+
+const addFiles = files => {
+  let note = '';
+  [...files].forEach(file => {
+    if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(typeOf(file))) note = 'Można dodać tylko zdjęcia i pliki PDF.';
+    else if (attachments.length >= MAX_FILES) note = `Można dodać najwyżej ${MAX_FILES} plików.`;
+    else attachments.push({ file, url: URL.createObjectURL(file) });
+  });
+  renderFiles(note);
+};
+
+if (fileInput) {
+  fileInput.addEventListener('change', () => {
+    addFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  const drop = fileInput.closest('.upload-drop');
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(type => drop.addEventListener(type, event => {
+    event.preventDefault();
+    drop.classList.toggle('is-over', type === 'dragenter' || type === 'dragover');
+  }));
+  drop.addEventListener('drop', event => addFiles(event.dataTransfer.files));
+}
+
+// Duże zdjęcia są przed wysłaniem zmniejszane, ale zostają na tyle ostre, żeby tekst był czytelny
+const shrink = async file => {
+  if (!typeOf(file).startsWith('image/') || file.size < 1.5 * 1048576) return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, 2600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch (error) {
+    return file; // przeglądarka nie umie otworzyć tego formatu: wysyłamy oryginał
+  }
+};
+
+const toBase64 = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(file);
+});
+
 // Wybór zakresu (pełne / jedna część) dotyczy tylko odwołań z polskiego i angielskiego
 const scopeField = document.getElementById('scopeField');
 
 const updateScope = () => {
   if (!scopeField || !serviceSelect) return;
+  updateSubject();
+  updateUpload();
   const show = /^odwolanie-(polski|angielski)-/.test(serviceSelect.value);
   scopeField.hidden = !show;
   scopeField.disabled = !show;
@@ -140,9 +280,9 @@ scrollLinks.forEach(link => {
     selectService(service);
 
     const headerOffset = (header ? header.offsetHeight : 0) + (service ? 16 : 0);
-    const targetTop = targetId === 'top'
-      ? 0
-      : target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    let targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    if (targetId === 'top') targetTop = 0;
+    else if (target.hasAttribute('data-center')) targetTop = centeredTop(target);
 
     const key = menuKey[targetId] || targetId;
     pinnedKey = navList && navList.querySelector(`a[data-target="${key}"]`) ? key : null;
@@ -422,7 +562,7 @@ if (viewDate && deadline) {
   showDeadline();
 }
 
-// Formularz: wysyłka do Formspree w tle i potwierdzenie na stronie
+// Formularz: wysyłka w tle (Formspree albo skrypt Google) i potwierdzenie na stronie
 const contactForm = document.getElementById('contactForm');
 const formStatus = document.getElementById('formStatus');
 
@@ -434,32 +574,276 @@ if (contactForm && formStatus) {
     formStatus.className = type ? `form-status form-status--${type}` : 'form-status';
   };
 
+  const sendError = message => Object.assign(new Error(message), { userMessage: message });
+
+  // Skrypt Google dostaje dane i pliki w jednym zapytaniu
+  const sendToScript = async endpoint => {
+    const data = Object.fromEntries(new FormData(contactForm));
+    const files = uploadField && !uploadField.hidden ? attachments.map(item => item.file) : [];
+    if (files.length) setStatus('Wysyłanie plików, to może potrwać chwilę...');
+
+    data.files = [];
+    let total = 0;
+    for (const original of files) {
+      const file = await shrink(original);
+      total += file.size;
+      if (total > MAX_UPLOAD_BYTES) throw sendError('Pliki są za duże (limit 25 MB). Usuń część z nich albo wyślij je na nasz e-mail.');
+      data.files.push({ name: file.name, type: typeOf(file), data: await toBase64(file) });
+    }
+
+    // text/plain nie wywołuje dodatkowego zapytania CORS, którego skrypt Google nie obsługuje
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!result.ok) throw sendError(result.error);
+  };
+
   contactForm.addEventListener('submit', async event => {
     event.preventDefault();
+    const endpoint = contactForm.dataset.endpoint;
+    if (!endpoint && attachments.length && uploadField && !uploadField.hidden) {
+      setStatus('To podgląd: pliki zaczną się wysyłać po podłączeniu konta Google. Usuń je, żeby wysłać samą wiadomość.', 'error');
+      return;
+    }
     submitButton.disabled = true;
     setStatus('Wysyłanie wiadomości...');
 
     try {
-      const response = await fetch(contactForm.action, {
-        method: 'POST',
-        body: new FormData(contactForm),
-        headers: { Accept: 'application/json' }
-      });
-      if (!response.ok) throw new Error(`Formspree: ${response.status}`);
+      if (endpoint) {
+        await sendToScript(endpoint);
+      } else {
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          body: new FormData(contactForm),
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(`Formspree: ${response.status}`);
+      }
 
       contactForm.reset();
+      attachments.forEach(item => URL.revokeObjectURL(item.url));
+      attachments = [];
+      renderFiles();
       updateScope();
       if (window.kmTrackLead) window.kmTrackLead(); // konwersja Google Ads, tylko po zgodzie
       setStatus('Dziękujemy! Wiadomość została wysłana. Odpowiemy na podany adres e-mail.', 'success');
       submitButton.disabled = false;
     } catch (error) {
-      if (navigator.onLine) {
+      if (!navigator.onLine) {
+        setStatus('Brak połączenia z internetem. Spróbuj ponownie za chwilę.', 'error');
+      } else if (endpoint) {
+        setStatus(error.userMessage || 'Nie udało się wysłać. Spróbuj ponownie albo napisz na kontakt@korepetycjematura.pl.', 'error');
+      } else {
         // Np. Formspree wymaga reCAPTCHA: wysyłamy klasycznie, przez ich stronę
         contactForm.submit();
-      } else {
-        setStatus('Brak połączenia z internetem. Spróbuj ponownie za chwilę.', 'error');
       }
       submitButton.disabled = false;
     }
   });
+}
+
+// Pasek „Zadzwoń / Napisz” na telefonie: pojawia się po lekkim przewinięciu (żeby nie zasłaniać
+// przycisków na pierwszym ekranie) i chowa się, gdy kontakt lub stopka są już na ekranie
+const contactBar = document.querySelector('.contact-bar');
+
+if (contactBar && 'IntersectionObserver' in window) {
+  const onScreen = new Set();
+  const update = () => contactBar.classList.toggle('is-visible', window.scrollY > 200 && onScreen.size === 0);
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    });
+    update();
+  });
+  window.addEventListener('scroll', update, { passive: true });
+
+  [document.getElementById('kontakt'), document.querySelector('.site-footer')]
+    .filter(Boolean)
+    .forEach(section => observer.observe(section));
+}
+
+// Podgląd aplikacji: kursor sam „klika” po kolejnych widokach; zakładki można też kliknąć samemu
+const demo = document.querySelector('.app-demo');
+
+if (demo) {
+  const tabRow = demo.querySelector('.demo-tabs');
+  const tabs = [...demo.querySelectorAll('[data-demo-tab]')];
+  const scenes = [...demo.querySelectorAll('[data-demo-scene]')];
+  const order = tabs.map(tab => tab.dataset.demoTab);
+  const cursor = demo.querySelector('.demo-cursor');
+  const track = demo.querySelector('.preview-track i');
+  const animate = !reducedMotion.matches && 'IntersectionObserver' in window;
+  const cancelled = Symbol('cancelled');
+  let run = 0; // nowy numer przerywa poprzednią sekwencję
+  let current = order[0];
+  let visible = false;
+  let started = false;
+
+  const scene = name => scenes.find(item => item.dataset.demoScene === name);
+  const wait = (ms, id) => new Promise((resolve, reject) => {
+    setTimeout(() => (id === run ? resolve() : reject(cancelled)), ms);
+  });
+
+  // Kolorowa pastylka pod zakładkami, która płynnie przesuwa się na aktywną
+  const pill = document.createElement('span');
+  pill.className = 'demo-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  tabRow.prepend(pill);
+  demo.classList.add('has-pill');
+
+  const movePill = () => {
+    const tab = tabs.find(item => item.dataset.demoTab === current);
+    pill.dataset.tab = current;
+    pill.style.width = `${tab.offsetWidth}px`;
+    pill.style.height = `${tab.offsetHeight}px`;
+    pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+  };
+  // Po zmianie rozmiaru (obrót telefonu, doczytana czcionka) ustawiamy ją bez animacji
+  const snapPill = () => {
+    pill.classList.add('is-instant');
+    movePill();
+    void pill.offsetWidth;
+    pill.classList.remove('is-instant');
+  };
+  snapPill();
+  if ('ResizeObserver' in window) {
+    let sizes = '';
+    const resize = new ResizeObserver(() => {
+      const now = tabs.map(tab => `${tab.offsetWidth}x${tab.offsetHeight}`).join();
+      if (sizes && now !== sizes) snapPill();
+      sizes = now;
+    });
+    tabs.forEach(tab => resize.observe(tab));
+  }
+
+  const show = name => {
+    current = name;
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.demoTab === name)));
+    scenes.forEach(item => item.classList.toggle('is-active', item === scene(name)));
+    movePill();
+  };
+  const reset = name => scene(name).querySelectorAll('.is-on').forEach(item => item.classList.remove('is-on'));
+  const finish = name => {
+    scene(name).querySelectorAll('[data-final]').forEach(item => item.classList.add('is-on'));
+    track.style.transform = `scaleX(${scene(name).dataset.progress})`;
+  };
+
+  // Kursor dojeżdża, naciska, a skutek widać od razu po puszczeniu
+  const click = async (element, id, effect) => {
+    const box = demo.getBoundingClientRect();
+    const target = element.getBoundingClientRect();
+    // Czubek strzałki leży w punkcie (5, 3) obrazka
+    const x = target.left - box.left + Math.min(target.width * 0.65, target.width - 8) - 5;
+    const y = target.top - box.top + target.height * 0.55 - 3;
+    cursor.style.transform = `translate(${x}px, ${y}px)`;
+    await wait(700, id);
+    cursor.classList.add('is-click');
+    element.classList.add('is-pressed');
+    await wait(130, id);
+    element.classList.remove('is-pressed');
+    effect();
+    await wait(330, id);
+    cursor.classList.remove('is-click');
+  };
+
+  const actions = {
+    asystent: async (root, id) => {
+      const chip = root.querySelector('.demo-chip');
+      await click(chip, id, () => {
+        chip.classList.add('is-on');
+        root.querySelector('.demo-question').classList.add('is-on');
+      });
+      const typing = root.querySelector('.demo-typing');
+      typing.classList.add('is-on');
+      await wait(1100, id);
+      typing.classList.remove('is-on');
+    },
+    lektury: async (root, id) => {
+      // Otwiera streszczenie, a potem oznacza lekturę jako przeczytaną
+      const summary = root.querySelector('.demo-action-summary');
+      const sheet = root.querySelector('.demo-sheet');
+      await click(summary, id, () => {
+        summary.classList.add('is-on');
+        sheet.classList.add('is-on');
+      });
+      await wait(1300, id);
+      sheet.classList.remove('is-on');
+      summary.classList.remove('is-on');
+      await wait(250, id);
+      await click(root.querySelector('.demo-read'), id, () => finish('lektury'));
+    },
+    ustna: (root, id) => click(root.querySelector('.demo-button'), id, () => finish('ustna')),
+    arkusze: (root, id) => click(root.querySelector('.demo-option[data-final]'), id, () => finish('arkusze'))
+  };
+
+  const stop = () => {
+    run += 1;
+    demo.classList.remove('is-playing');
+    cursor.classList.remove('is-click');
+    demo.querySelectorAll('.is-pressed').forEach(item => item.classList.remove('is-pressed'));
+  };
+
+  const play = async (name, { chosen = false, resume = false } = {}) => {
+    stop();
+    const id = run;
+    demo.classList.add('is-playing');
+    try {
+      let index = order.indexOf(name);
+      if (resume) {
+        // Po powrocie na ekran: chwila na gotowy widok i dalej do następnej zakładki
+        await wait(900, id);
+        index = (index + 1) % order.length;
+      }
+      for (let first = !resume; ; first = false, index = (index + 1) % order.length) {
+        const next = order[index];
+        const enter = () => {
+          reset(next);
+          show(next);
+        };
+        if (first) enter();
+        else await click(tabs[index], id, enter);
+        await wait(600, id);
+        await actions[next](scene(next), id);
+        finish(next);
+        // Po własnym kliknięciu widok zostaje dłużej
+        await wait(first && chosen ? 6000 : 2200, id);
+      }
+    } catch (error) {
+      if (error !== cancelled) throw error;
+    }
+  };
+
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    const name = tab.dataset.demoTab;
+    if (animate) {
+      started = true;
+      play(name, { chosen: true });
+    } else {
+      show(name);
+      finish(name);
+    }
+  }));
+
+  // Pokaz działa tylko wtedy, gdy podgląd widać na ekranie
+  if (animate) {
+    reset(current); // pusty widok, zanim podgląd wjedzie na ekran, żeby nic nie mignęło
+    cursor.style.transform = `translate(${demo.clientWidth - 48}px, ${demo.clientHeight - 36}px)`;
+    new IntersectionObserver(([entry]) => {
+      const onScreen = entry.intersectionRatio >= 0.4;
+      if (onScreen === visible) return;
+      visible = onScreen;
+      if (onScreen) {
+        if (!demo.classList.contains('is-playing')) play(current, { resume: started });
+        started = true;
+      } else {
+        stop();
+        reset(current);
+        finish(current); // poza ekranem zostaje gotowy widok
+      }
+    }, { threshold: [0, 0.4] }).observe(demo);
+  }
 }
