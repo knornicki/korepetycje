@@ -129,8 +129,8 @@ const fileInput = document.getElementById('files');
 const fileList = document.getElementById('fileList');
 const uploadNote = document.getElementById('uploadNote');
 const uploadConsent = document.getElementById('uploadConsent');
-// Na komputerze właściciela (localhost) pole widać od razu; na stronie online dopiero z adresem skryptu
-const isLocalPreview = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+const uploadPending = document.getElementById('uploadPending');
+const uploadReminder = document.getElementById('uploadReminder');
 const MAX_FILES = 30;
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 let attachments = [];
@@ -142,16 +142,19 @@ const formatSize = bytes => bytes < 1048576
 
 const updateUpload = () => {
   if (!uploadField || !serviceSelect) return;
-  const connected = Boolean(serviceSelect.form.dataset.endpoint);
-  const enabled = connected || isLocalPreview;
   // Tylko po wybraniu odwołania z listy
-  uploadField.hidden = !(enabled && serviceSelect.value.startsWith('odwolanie-'));
+  uploadField.hidden = !serviceSelect.value.startsWith('odwolanie-');
   // Potwierdzenie o zamazanych danych jest wymagane tylko wtedy, gdy są pliki
   uploadConsent.hidden = attachments.length === 0;
   uploadConsent.querySelector('input').required = !uploadField.hidden && attachments.length > 0;
-  document.querySelectorAll('[data-upload]').forEach(item => {
-    item.hidden = (item.dataset.upload === 'on') !== enabled;
-  });
+  // Bez adresu skryptu pliki nie są wysyłane: mówimy o tym klientowi i dopisujemy w mailu do Ciebie
+  const unsent = !serviceSelect.form.dataset.endpoint && !uploadField.hidden && attachments.length > 0;
+  uploadPending.hidden = !unsent;
+  uploadField.querySelector('.upload-mail').hidden = unsent;
+  uploadReminder.disabled = !unsent;
+  uploadReminder.value = unsent
+    ? `Klient dodał w formularzu pliki (${attachments.length}), ale nie zostały wysłane. Poproś o przesłanie ich mailem.`
+    : '';
 };
 
 const thumbnailText = text => Object.assign(document.createElement('span'), { className: 'upload-thumb', textContent: text });
@@ -604,10 +607,7 @@ if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async event => {
     event.preventDefault();
     const endpoint = contactForm.dataset.endpoint;
-    if (!endpoint && attachments.length && uploadField && !uploadField.hidden) {
-      setStatus('To podgląd: pliki zaczną się wysyłać po podłączeniu konta Google. Usuń je, żeby wysłać samą wiadomość.', 'error');
-      return;
-    }
+    const unsentFiles = Boolean(uploadReminder && !uploadReminder.disabled);
     submitButton.disabled = true;
     setStatus('Wysyłanie wiadomości...');
 
@@ -629,7 +629,11 @@ if (contactForm && formStatus) {
       renderFiles();
       updateScope();
       if (window.kmTrackLead) window.kmTrackLead(); // konwersja Google Ads, tylko po zgodzie
-      setStatus('Dziękujemy! Wiadomość została wysłana. Odpowiemy na podany adres e-mail.', 'success');
+      if (unsentFiles) {
+        setStatus('Wiadomość wysłana. Zdjęcia wyślij jeszcze na kontakt@korepetycjematura.pl, bo z formularza na razie nie docierają.', 'warning');
+      } else {
+        setStatus('Dziękujemy! Wiadomość została wysłana. Odpowiemy na podany adres e-mail.', 'success');
+      }
       submitButton.disabled = false;
     } catch (error) {
       if (!navigator.onLine) {

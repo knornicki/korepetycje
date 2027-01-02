@@ -2501,6 +2501,22 @@ a[href^='tel:'] {
   accent-color: var(--accent);
 }
 
+.upload-pending {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #c7d7fe;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #1e3a8a;
+  font-size: 0.82rem;
+}
+
+.upload-pending a {
+  color: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .form-status {
   margin: 10px 0 0;
   font-size: 0.85rem;
@@ -2513,6 +2529,10 @@ a[href^='tel:'] {
 
 .form-status--success {
   color: #15803d;
+}
+
+.form-status--warning {
+  color: #92400e;
 }
 
 .form-status--error {
