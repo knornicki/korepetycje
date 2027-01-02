@@ -730,6 +730,23 @@ li {
   font-size: 0.78rem;
 }
 
+.app-text .app-price {
+  margin-top: 20px;
+  color: var(--text-main);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.app-text .app-price span {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.app-price + .app-actions {
+  margin-top: 12px;
+}
+
 /* Pokaz aplikacji: przykładowe widoki bez jej treści; kursor klika sam, zakładki też można kliknąć */
 .app-preview {
   container-type: inline-size;
